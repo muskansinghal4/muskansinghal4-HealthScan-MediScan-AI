@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - HealthScan AI{% endblock %}
+
+{% block content %}
+<div class="dashboard-page fade-in-up">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Welcome, <span class="text-gradient">{{ user_name }}</span></h1>
+            <p class="page-subtitle">Your health reports & analytics</p>
+        </div>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search by patient name…" value="{{ request.args.get('search', '') }}">
+            <button id="searchBtn">Search</button>
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon-wrapper blue"><i class="ph-fill ph-file-text"></i></div>
+            <div class="stat-content">
+                <span class="stat-label">Total Reports</span>
+                <span class="stat-value">{{ stats.total_reports }}</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon-wrapper green"><i class="ph-fill ph-users"></i></div>
+            <div class="stat-content">
+                <span class="stat-label">Total Patients</span>
+                <span class="stat-value">{{ stats.total_patients }}</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon-wrapper orange"><i class="ph-fill ph-warning-circle"></i></div>
+            <div class="stat-content">
+                <span class="stat-label">Avg Risk Score</span>
+                <span class="stat-value">{{ stats.avg_risk }}</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon-wrapper red"><i class="ph-fill ph-siren"></i></div>
+            <div class="stat-content">
+                <span class="stat-label">High Risk Reports</span>
+                <span class="stat-value">{{ stats.high_risk_count }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h3><i class="ph ph-pie-chart"></i> Risk Distribution</h3>
+            <div class="chart-container-sm"><canvas id="riskPieChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <h3><i class="ph ph-warning"></i> Abnormal Biomarkers</h3>
+            <div class="chart-container-sm"><canvas id="abnormalBarChart"></canvas></div>
+        </div>
+        <div class="chart-card wide">
+            <h3><i class="ph ph-chart-line-up"></i> Reports Over Time</h3>
+            <div class="chart-container-lg"><canvas id="timelineChart"></canvas></div>
+        </div>
+    </div>
+
+    <!-- Reports Table -->
+    <div class="reports-section">
+        <h2>All Reports</h2>
+        {% if reports %}
+        <table class="reports-table">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Details</th>
+                    <th>Date</th>
+                    <th>Risk</th>
+                    <th>Flags</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                <tr>
+                    <td><strong>{{ report.patient_name }}</strong></td>
+                    <td>{{ report.patient_age }}y / {{ report.patient_gender }}</td>
+                    <td>{{ report.display_date }}</td>
+                    <td>
+                        <span class="risk-badge {% if report.risk_score < 30 %}risk-low{% elif report.risk_score < 60 %}risk-medium{% else %}risk-high{% endif %}">
+                            <span class="risk-dot"></span> {{ report.risk_score }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if report.flag_count > 0 %}
+                        <span class="flag-count red"><i class="ph-fill ph-flag"></i> {{ report.flag_count }}</span>
+                        {% else %}
+                        <span class="flag-count green"><i class="ph ph-check"></i> Clean</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div style="display:flex;gap:0.5rem;align-items:center;">
+                            <a href="{{ url_for('analyze.analyze_report', report_id=report.id) }}" class="action-btn">View <i class="ph ph-arrow-right"></i></a>
+                            <button onclick="deleteReport({{ report.id }})" class="delete-btn" title="Delete Report"><i class="ph ph-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon-wrapper"><i class="ph ph-folder-open"></i></div>
+            <h3>No reports found</h3>
+            <p>Upload a patient report to begin.</p>
+            <a href="{{ url_for('upload.index') }}" class="btn-primary" style="max-width:200px;margin:1rem auto 0"><i class="ph ph-upload-simple"></i> Upload Report</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Trends Section -->
+    <div class="chart-section" style="margin-top: 2rem;">
+        <h3><i class="ph ph-chart-line-up"></i> Biomarker Trends</h3>
+        <div class="input-group" style="max-width:300px;margin-bottom:1rem;">
+            <label for="patientSelect">Select Patient:</label>
+            <div class="input-wrapper">
+                <i class="ph ph-user input-icon"></i>
+                <select id="patientSelect">
+                    <option value="">— Choose Patient —</option>
+                    {% for patient in patients %}
+                    <option value="{{ patient.id }}">{{ patient.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="chart-container" style="height:300px;position:relative;background:var(--surface);border-radius:12px;border:1px solid var(--border);">
+            <canvas id="trendsChart"></canvas>
+            <div id="noTrendsMsg" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--surface);border-radius:12px;color:var(--muted);">
+                <i class="ph ph-chart-line-up" style="font-size:2.5rem;opacity:0.35;margin-bottom:0.5rem;"></i>
+                <p>Select a patient to view trends.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var borderColor = '#e2e8f0';
+    var surfaceColor = '#ffffff';
+
+    var searchInput = document.getElementById('searchInput');
+    var searchBtn = document.getElementById('searchBtn');
+    if (searchBtn && searchInput) {
+        searchBtn.addEventListener('click', function() {
+            window.location.href = '{{ url_for("dashboard.dashboard") }}?search=' + encodeURIComponent(searchInput.value);
+        });
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchBtn.click();
+        });
+    }
+
+    function loadCharts() {
+        fetch('/api/risk-distribution')
+            .then(function(r) { return r.json(); })
+            .then(function(rd) {
+                var ctx = document.getElementById('riskPieChart');
+                if (ctx) {
+                    new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: rd.labels,
+                            datasets: [{ data: rd.data, backgroundColor: ['#00D68F', '#FFAA00', '#FF4757'], borderWidth: 0 }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, cutout: '70%' }
+                    });
+                }
+            })
+            .catch(function(e) { console.error('Risk error:', e); });
+
+        fetch('/api/abnormal-biomarkers')
+            .then(function(r) { return r.json(); })
+            .then(function(ad) {
+                var ctx = document.getElementById('abnormalBarChart');
+                if (ctx) {
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: ad.labels,
+                            datasets: [{ label: 'Count', data: ad.data, backgroundColor: '#6366F1', borderRadius: 4 }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y' }
+                    });
+                }
+            })
+            .catch(function(e) { console.error('Abnormal error:', e); });
+
+        fetch('/api/reports-timeline')
+            .then(function(r) { return r.json(); })
+            .then(function(td) {
+                var ctx = document.getElementById('timelineChart');
+                if (ctx) {
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: td.labels,
+                            datasets: [{ label: 'Reports', data: td.data, borderColor: '#00D4AA', backgroundColor: 'rgba(0,212,170,0.1)', fill: true, tension: 0.4 }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false }
+                    });
+                }
+            })
+            .catch(function(e) { console.error('Timeline error:', e); });
+    }
+
+    loadCharts();
+
+    var trendsChart = null;
+    var patientSelect = document.getElementById('patientSelect');
+    var noTrendsMsg = document.getElementById('noTrendsMsg');
+    
+    if (patientSelect) {
+        patientSelect.addEventListener('change', function() {
+            var pid = patientSelect.value;
+            if (!pid) {
+                if (trendsChart) { trendsChart.destroy(); trendsChart = null; }
+                if (noTrendsMsg) noTrendsMsg.style.display = 'flex';
+                return;
+            }
+            fetch('/api/trends/' + pid)
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (trendsChart) trendsChart.destroy();
+                    var ds = [];
+                    var colors = ['#00D4AA', '#6366F1', '#FFAA00', '#FF4757', '#A855F7', '#EC4899', '#06B6D4'];
+                    var i = 0;
+                    for (var mk in data) {
+                        if (data[mk].dates.length > 0) {
+                            ds.push({
+                                label: mk,
+                                data: data[mk].values,
+                                borderColor: colors[i % colors.length],
+                                backgroundColor: colors[i % colors.length],
+                                tension: 0.4,
+                                fill: false
+                            });
+                            i++;
+                        }
+                    }
+                    if (!ds.length) {
+                        if (noTrendsMsg) noTrendsMsg.style.display = 'flex';
+                        return;
+                    }
+                    if (noTrendsMsg) noTrendsMsg.style.display = 'none';
+                    var dates = data[Object.keys(data)[0]] ? data[Object.keys(data)[0]].dates : [];
+                    trendsChart = new Chart(document.getElementById('trendsChart'), {
+                        type: 'line',
+                        data: { labels: dates, datasets: ds },
+                        options: { responsive: true, maintainAspectRatio: false }
+                    });
+                })
+                .catch(function(e) { console.error('Trends error:', e); });
+        });
+    }
+});
+
+function deleteReport(reportId) {
+    if (!confirm('Are you sure you want to delete this report?')) return;
+    
+    fetch('/api/delete-report/' + reportId, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' }
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error deleting report: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(function(e) { console.error('Delete error:', e); alert('Error deleting report'); });
+}
+</script>
+{% endblock %}

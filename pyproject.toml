@@ -1,0 +1,20 @@
+[project]
+name = "healthscan"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "chromadb==0.5.0",
+    "cryptography==42.0.0",
+    "flask==3.0.0",
+    "flask-sqlalchemy==3.1.1",
+    "google-generativeai==0.7.0",
+    "numpy<2.0",
+    "pillow==10.3.0",
+    "pymupdf==1.24.0",
+    "pymysql==1.1.0",
+    "pytesseract==0.3.10",
+    "python-dotenv==1.0.0",
+    "sentence-transformers==2.7.0",
+]

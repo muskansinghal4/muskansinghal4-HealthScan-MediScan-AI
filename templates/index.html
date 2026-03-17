@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Report - HealthScan AI{% endblock %}
+
+{% block content %}
+<div class="upload-page fade-in-up">
+    <section class="hero">
+        <h1 class="hero-title">Unlock Insights from Your <br><span class="text-gradient">Medical Reports</span></h1>
+        <p class="tagline">Upload your blood test reports and get AI-powered analysis with actionable, personalized health insights.</p>
+    </section>
+
+    <section class="upload-section">
+        <form method="POST" enctype="multipart/form-data" id="uploadForm" class="upload-form">
+            <div class="form-grid">
+                <div class="form-left">
+                    <div class="drop-zone" id="dropZone">
+                        <div class="drop-content">
+                            <div class="drop-icon-pulse">
+                                <i class="ph ph-cloud-arrow-up"></i>
+                            </div>
+                            <h3 class="drop-text">Drag & drop your report</h3>
+                            <p class="drop-subtext">or <span class="browse-text">click to browse</span></p>
+                        </div>
+                        <input type="file" name="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.tiff,.bmp" required>
+                    </div>
+
+                    <div class="file-info" id="fileInfo" style="display: none;">
+                        <div class="file-info-left">
+                            <div class="format-icon-bg"><i class="ph-fill ph-file-text"></i></div>
+                            <span class="file-name" id="fileName"></span>
+                        </div>
+                        <button type="button" class="remove-file-btn" id="removeFile" title="Remove file">
+                            <i class="ph ph-x"></i>
+                        </button>
+                    </div>
+
+                    <div class="format-badges">
+                        <span class="badge"><i class="ph ph-file-pdf"></i> PDF</span>
+                        <span class="badge"><i class="ph ph-image"></i> PNG / JPG</span>
+                        <span class="badge"><i class="ph ph-hard-drive"></i> Max 10 MB</span>
+                    </div>
+                </div>
+
+                <div class="form-right">
+                    <div class="form-header">
+                        <h3>Patient Details</h3>
+                        <p>Tell us who this report is for.</p>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="patient_name">Patient Name <span class="required">*</span></label>
+                        <div class="input-wrapper">
+                            <i class="ph ph-user input-icon"></i>
+                            <input type="text" id="patient_name" name="patient_name" required placeholder="E.g. Jane Doe">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label for="age">Age</label>
+                            <div class="input-wrapper">
+                                <i class="ph ph-calendar-blank input-icon"></i>
+                                <input type="number" id="age" name="age" min="1" max="150" placeholder="Years">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="gender">Gender</label>
+                            <div class="input-wrapper">
+                                <i class="ph ph-gender-intersex input-icon"></i>
+                                <select id="gender" name="gender">
+                                    <option value="" disabled selected>Select</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="relation">Relation</label>
+                        <div class="input-wrapper">
+                            <i class="ph ph-users input-icon"></i>
+                            <select id="relation" name="relation">
+                                <option value="Self" selected>Self</option>
+                                <option value="Spouse">Spouse</option>
+                                <option value="Father">Father</option>
+                                <option value="Mother">Mother</option>
+                                <option value="Son">Son</option>
+                                <option value="Daughter">Daughter</option>
+                                <option value="Brother">Brother</option>
+                                <option value="Sister">Sister</option>
+                                <option value="Friend">Friend</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="submitBtn">
+                        <span class="btn-text"><i class="ph ph-sparkle"></i> Analyze Report</span>
+                    </button>
+                    <p class="secure-text"><i class="ph ph-lock-key"></i> Your data is processed securely.</p>
+                </div>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+var dropZone=document.getElementById('dropZone'),fileInput=document.getElementById('fileInput'),
+    fileInfo=document.getElementById('fileInfo'),fileName=document.getElementById('fileName'),
+    removeFile=document.getElementById('removeFile'),uploadForm=document.getElementById('uploadForm'),
+    submitBtn=document.getElementById('submitBtn');
+
+dropZone.addEventListener('click',()=>fileInput.click());
+['dragenter','dragover','dragleave','drop'].forEach(e=>dropZone.addEventListener(e,ev=>{ev.preventDefault();ev.stopPropagation()},false));
+['dragenter','dragover'].forEach(e=>dropZone.addEventListener(e,()=>dropZone.classList.add('drag-over'),false));
+['dragleave','drop'].forEach(e=>dropZone.addEventListener(e,()=>dropZone.classList.remove('drag-over'),false));
+dropZone.addEventListener('drop',e=>{if(e.dataTransfer.files.length){fileInput.files=e.dataTransfer.files;showFile()}},false);
+fileInput.addEventListener('change',showFile);
+
+function showFile(){
+    if(fileInput.files.length){
+        fileName.textContent=fileInput.files[0].name;
+        dropZone.style.display='none';
+        fileInfo.style.display='flex';
+        fileInfo.style.animation='scaleIn 0.25s ease forwards';
+    }
+}
+removeFile.addEventListener('click',e=>{e.stopPropagation();fileInput.value='';dropZone.style.display='flex';fileInfo.style.display='none'});
+uploadForm.addEventListener('submit',e=>{
+    if(!fileInput.files.length){e.preventDefault();alert('Please select a file.');return}
+    submitBtn.disabled=true;
+    submitBtn.innerHTML='<i class="ph ph-spinner-gap"></i> Processing...';
+});
+</script>
+{% endblock %}

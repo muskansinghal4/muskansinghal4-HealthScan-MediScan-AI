@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Results - MediScan AI{% endblock %}
+
+{% block content %}
+<div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 drop-shadow-sm">
+    <a href="{{ url_for('dashboard.dashboard') }}" class="inline-flex items-center gap-2 text-slate-500 hover:text-primary transition-colors font-bold text-sm bg-white dark:bg-slate-800 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm hover:border-primary/50">
+        <span class="material-symbols-outlined text-lg">arrow_back</span>
+        Back to Dashboard
+    </a>
+    <button onclick="exportPDF()" id="exportBtn" class="bg-primary hover:bg-primary/90 text-slate-900 px-5 py-2 rounded-xl font-bold flex items-center gap-2 transition-all shadow-lg shadow-primary/20 hover:shadow-primary/40 text-sm whitespace-nowrap glow-hover">
+        <span class="material-symbols-outlined text-[18px]">download</span>
+        Export PDF
+    </button>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+    <div class="lg:col-span-8 flex flex-col gap-6">
+        <!-- Patient Info -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-sm">
+            <div class="flex items-center gap-5">
+                <div class="w-16 h-16 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center font-black text-2xl text-primary shrink-0 neon-glow">
+                    {{ patient.name[:2]|upper if patient.name else 'NA' }}
+                </div>
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">{{ patient.name }}</h2>
+                    <div class="flex items-center gap-4 mt-2">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest"><span class="material-symbols-outlined text-[16px]">person</span> {{ patient.age }}y, {{ patient.gender }}</span>
+                        <span class="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest"><span class="material-symbols-outlined text-[16px]">calendar_today</span> {{ report.uploaded_at.strftime('%Y-%m-%d') if report.uploaded_at else "Today" }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-4 py-3 rounded-xl flex items-center gap-3">
+                <span class="material-symbols-outlined text-slate-400">description</span>
+                <p class="text-sm font-bold text-slate-600 dark:text-slate-300 truncate max-w-[150px] sm:max-w-xs">{{ report.file_name }}</p>
+            </div>
+        </div>
+
+        <!-- AI Summary -->
+        <div class="bg-gradient-to-br from-primary/10 to-primary/5 dark:from-primary/20 dark:to-slate-800 border border-primary/20 rounded-2xl p-6 relative overflow-hidden shadow-sm">
+            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#38ff14 0.5px, transparent 0.5px); background-size: 20px 20px;"></div>
+            <div class="relative z-10">
+                <h3 class="font-bold text-xl text-slate-900 dark:text-white mb-4 flex items-center gap-2"><span class="material-symbols-outlined text-primary">psychology</span> AI Summary</h3>
+                <p class="text-slate-800 dark:text-slate-200 leading-relaxed">{{ analysis.summary }}</p>
+            </div>
+        </div>
+
+        {% if analysis.flags %}
+        <!-- Critical Observations -->
+        <div class="bg-red-500/5 rounded-2xl p-6 border border-red-500/20 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-6 opacity-5 text-red-500 -rotate-12"><span class="material-symbols-outlined text-[100px]">warning</span></div>
+            <div class="relative z-10">
+                <h3 class="font-bold text-lg text-red-500 mb-4 flex items-center gap-2"><span class="material-symbols-outlined">flag</span> Critical Observations</h3>
+                <ul class="space-y-3">
+                    {% for flag in analysis.flags %}
+                    <li class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-red-500 text-[20px] shrink-0 mt-0.5">warning_circle</span>
+                        <span class="text-sm font-medium text-slate-700 dark:text-slate-200">{{ flag }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Ask Your Doctor -->
+        {% if analysis.doctor_questions %}
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 overflow-hidden relative shadow-sm">
+            <div class="absolute top-0 left-0 w-24 h-24 bg-primary/5 rounded-full -translate-y-1/2 -translate-x-1/2 blur-xl"></div>
+            
+            <div class="flex items-center gap-3 mb-4 relative z-10">
+                <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20">
+                    <span class="material-symbols-outlined text-primary">chat_paste_go</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-slate-900 dark:text-slate-100">Ask Your Doctor</h3>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider">AI Generated Questions</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 relative z-10">
+                {% for question in analysis.doctor_questions %}
+                <label class="p-3 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-100 dark:border-slate-700 flex items-start gap-3 hover:bg-primary/5 hover:border-primary/30 transition-colors cursor-pointer group">
+                    <input type="checkbox" class="doctor-question mt-1 w-4 h-4 accent-primary" value="{{ question }}" checked>
+                    <p class="text-sm font-medium text-slate-700 dark:text-slate-300 group-hover:text-primary transition-colors leading-snug">"{{ question }}"</p>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Risk Assessment Sidebar -->
+    <div class="lg:col-span-4 flex flex-col gap-6">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 flex flex-col items-center shadow-sm relative overflow-hidden group hover:border-primary/50 transition-colors">
+            <div class="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-xl group-hover:bg-primary/10 transition-colors"></div>
+            
+            <h3 class="font-bold text-lg text-slate-900 dark:text-slate-100 mb-6 self-start flex justify-between w-full">Risk Assessment <span class="material-symbols-outlined text-primary cursor-help" title="Based on holistic biomarker analysis">info</span></h3>
+            
+            <div class="relative flex items-center justify-center py-4 mb-4">
+                <svg class="w-56 h-56 -rotate-90">
+                    <circle class="text-slate-100 dark:text-background-dark" cx="112" cy="112" fill="transparent" r="92" stroke="currentColor" stroke-width="14"></circle>
+                    <circle class="gauge-fill transition-all duration-1000 ease-out {% if analysis.risk_score < 30 %}text-primary{% elif analysis.risk_score < 60 %}text-orange-500{% else %}text-red-500{% endif %}" 
+                            cx="112" cy="112" fill="transparent" r="92" stroke="currentColor" 
+                            stroke-dasharray="578" stroke-dashoffset="578" stroke-linecap="round" stroke-width="14" data-score="{{ analysis.risk_score }}"
+                            {% if analysis.risk_score < 30 %}style="filter: drop-shadow(0 0 8px rgba(56, 255, 20, 0.4));"{% endif %}></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <div class="flex items-end gap-1">
+                        <span class="text-5xl font-black text-slate-900 dark:text-slate-100">{{ analysis.risk_score }}</span>
+                        <span class="text-sm font-bold text-slate-400 mb-1">/ 100</span>
+                    </div>
+                </div>
+            </div>
+            
+            {% if analysis.risk_score < 30 %}
+            <span class="inline-flex items-center gap-1.5 px-4 py-2 bg-primary/10 text-primary border border-primary/20 rounded-full font-bold text-sm uppercase tracking-wider"><span class="material-symbols-outlined text-[18px]">check_circle</span> Low Risk</span>
+            {% elif analysis.risk_score < 60 %}
+            <span class="inline-flex items-center gap-1.5 px-4 py-2 bg-orange-500/10 text-orange-500 border border-orange-500/20 rounded-full font-bold text-sm uppercase tracking-wider"><span class="material-symbols-outlined text-[18px]">warning</span> Moderate</span >
+            {% else %}
+            <span class="inline-flex items-center gap-1.5 px-4 py-2 bg-red-500/10 text-red-500 border border-red-500/20 rounded-full font-bold text-sm uppercase tracking-wider"><span class="material-symbols-outlined text-[18px]">error</span> High Risk</span>
+            {% endif %}
+            
+            <p class="text-xs text-slate-500 dark:text-slate-400 text-center mt-4">Health profile evaluated against standard medical thresholds.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Biomarker Analysis -->
+<div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 mb-6 shadow-sm">
+    <div class="flex items-center justify-between mb-6">
+        <h3 class="font-bold text-lg text-slate-900 dark:text-slate-100 flex items-center gap-2"><span class="material-symbols-outlined text-primary">science</span> Biomarker Analysis</h3>
+        <div class="flex gap-2">
+            <span class="text-xs py-1 px-3 bg-slate-50 dark:bg-slate-900 rounded-full text-slate-500 font-bold border border-slate-200 dark:border-slate-700 flex items-center gap-1 uppercase tracking-wider"><span class="w-1.5 h-1.5 rounded-full bg-primary"></span> Normal Range</span>
+        </div>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+        {% for marker in analysis.biomarkers %}
+        <div class="relative group biomarker-card" data-state="collapsed">
+            <!-- Header -->
+            <div class="flex justify-between items-end mb-3">
+                <div class="flex flex-col gap-1">
+                    <div class="flex items-center gap-2">
+                        <p class="text-sm font-bold text-slate-900 dark:text-slate-100">{{ marker.name }}</p>
+                        {% if marker.is_abnormal %}
+                            <span class="text-[10px] uppercase font-black px-2 py-0.5 rounded {% if marker.severity == 'high' %}bg-red-500/10 text-red-500 border border-red-500/20{% else %}bg-orange-500/10 text-orange-500 border border-orange-500/20{% endif %}">{{ marker.severity }}</span>
+                        {% endif %}
+                    </div>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider">
+                        Standard: {% if marker.normal_min %}{{ marker.normal_min }}{% else %}&lt;{% endif %} - {% if marker.normal_max %}{{ marker.normal_max }}{% else %}&gt;{% endif %} {{ marker.unit }}
+                    </p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    {% if marker.is_abnormal %}
+                        <span class="material-symbols-outlined {% if marker.severity == 'high' %}text-red-500{% else %}text-orange-500{% endif %} text-sm">warning</span>
+                    {% endif %}
+                    <p class="text-lg font-black {% if marker.is_abnormal %}{% if marker.severity == 'high' %}text-red-500{% else %}text-orange-500{% endif %}{% else %}text-primary{% endif %} leading-none">{{ marker.value }} <span class="text-[10px] font-bold text-slate-400 ml-0.5">{{ marker.unit }}</span></p>
+                </div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="h-2.5 w-full bg-slate-100 dark:bg-slate-900 rounded-full overflow-hidden border border-slate-200 dark:border-slate-700 p-[1px]">
+                <div class="h-full rounded-full transition-all duration-1000 ease-out marker-progress-fill {% if marker.is_abnormal %}{% if marker.severity == 'high' %}bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.4)]{% else %}bg-orange-500 shadow-[0_0_10px_rgba(245,158,11,0.4)]{% endif %}{% else %}bg-primary neon-glow{% endif %}" 
+                     style="width: 0%;" 
+                     data-width="{% if marker.normal_max and marker.normal_min %}{{ [0, [100, ((marker.value|float - marker.normal_min|float) / (marker.normal_max|float - marker.normal_min|float) * 100)]|min]|max }}%{% else %}50%{% endif %}">
+                </div>
+            </div>
+            
+            <!-- Toggle Details -->
+            <button onclick="toggleDetails(this)" class="mt-4 flex items-center justify-between w-full text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-primary transition-colors bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-lg group-hover:border-primary/30">
+                <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px]">psychology</span> AI Insights</span>
+                <span class="material-symbols-outlined text-[18px] transform transition-transform duration-300 icon-arrow">expand_more</span>
+            </button>
+            
+            <!-- Details Panel -->
+            <div class="marker-details mt-3 p-4 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 text-sm space-y-4" style="display: none;">
+                <div>
+                    <strong class="text-slate-900 dark:text-slate-100 flex items-center gap-1.5 mb-1 text-xs uppercase tracking-wider"><span class="material-symbols-outlined text-[16px] text-primary">info</span> What is this?</strong>
+                    <p class="text-slate-600 dark:text-slate-300 leading-relaxed text-xs">
+                        {% if marker.name == 'HbA1c' %}Hemoglobin A1c measures your average blood sugar level over the past 2-3 months.
+                        {% elif marker.name == 'Glucose Fasting' %}Fasting blood glucose measures sugar levels after an overnight fast.
+                        {% elif 'Cholesterol' in marker.name %}Measure of fats in blood, crucial for heart health.
+                        {% elif marker.name == 'Creatinine' %}Creatinine is a waste product filtered by kidneys.
+                        {% elif marker.name == 'GFR Estimated' %}GFR measures how well kidneys filter blood.
+                        {% elif marker.name == 'ALT (SGPT)' or marker.name == 'AST (SGOT)' %}Enzyme indicating liver health.
+                        {% elif marker.name == 'Hemoglobin' %}Hemoglobin carries oxygen in red blood cells.
+                        {% elif marker.name == 'TSH' %}TSH regulates thyroid gland function and metabolism.
+                        {% elif marker.name == 'Vitamin D, 25 Hydroxy' %}Essential for bone health and immune system function.
+                        {% else %}This biomarker helps assess your overall physiological status.{% endif %}
+                    </p>
+                </div>
+                <div>
+                    <strong class="text-slate-900 dark:text-slate-100 flex items-center gap-1.5 mb-1 text-xs uppercase tracking-wider"><span class="material-symbols-outlined text-[16px] text-primary">query_stats</span> Why it matters</strong>
+                    <p class="text-slate-600 dark:text-slate-300 leading-relaxed text-xs">
+                        {% if marker.is_abnormal %}{{ marker.explanation }}{% else %}Your level is within the healthy reference range, indicating normative function.{% endif %}
+                    </p>
+                </div>
+                <div>
+                    <strong class="text-slate-900 dark:text-slate-100 flex items-center gap-1.5 mb-1 text-xs uppercase tracking-wider"><span class="material-symbols-outlined text-[16px] text-primary">medical_services</span> Recommendation</strong>
+                    <p class="text-slate-600 dark:text-slate-300 leading-relaxed text-xs font-medium">
+                        {% if marker.is_abnormal %}
+                            {% if marker.severity == 'high' %}Please consult your healthcare provider immediately to discuss these results.
+                            {% elif marker.severity == 'moderate' %}Consider scheduling a follow-up consultation within 1-2 weeks.
+                            {% else %}Continue to monitor this closely and discuss during your next routine visit.{% endif %}
+                        {% else %}Continue maintaining your current healthy habits and lifestyle routines.{% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% if analysis.lifestyle_tips %}
+<!-- Recommendations -->
+<div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 mb-6 shadow-sm">
+    <div class="mb-6">
+        <h3 class="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2"><span class="material-symbols-outlined text-primary">health_and_safety</span> Personalized Action Plan</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Holistic recommendations tailored to your biomarker profile</p>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for tip in analysis.lifestyle_tips %}
+        <div class="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-xl border border-slate-200 dark:border-slate-600 group hover:border-primary/30 transition-colors">
+            {% if 'diet' in tip.lower() or 'food' in tip.lower() or 'eat' in tip.lower() or 'nutrition' in tip.lower() or 'carbohydrate' in tip.lower() %}
+                <div class="w-12 h-12 rounded-lg bg-green-500/10 text-green-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform"><span class="material-symbols-outlined text-[24px]">restaurant</span></div>
+            {% elif 'exercise' in tip.lower() or 'walk' in tip.lower() or 'workout' in tip.lower() or 'activity' in tip.lower() %}
+                <div class="w-12 h-12 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform"><span class="material-symbols-outlined text-[24px]">directions_run</span></div>
+            {% elif 'sleep' in tip.lower() or 'rest' in tip.lower() %}
+                <div class="w-12 h-12 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform"><span class="material-symbols-outlined text-[24px]">bedtime</span></div>
+            {% elif 'stress' in tip.lower() or 'mental' in tip.lower() %}
+                <div class="w-12 h-12 rounded-lg bg-orange-500/10 text-orange-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform"><span class="material-symbols-outlined text-[24px]">self_improvement</span></div>
+            {% elif 'water' in tip.lower() or 'hydrate' in tip.lower() %}
+                <div class="w-12 h-12 rounded-lg bg-cyan-500/10 text-cyan-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform"><span class="material-symbols-outlined text-[24px]">water_drop</span></div>
+            {% elif 'smoke' in tip.lower() or 'alcohol' in tip.lower() %}
+                <div class="w-12 h-12 rounded-lg bg-red-500/10 text-red-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform"><span class="material-symbols-outlined text-[24px]">no_drinks</span></div>
+            {% elif 'medication' in tip.lower() or 'doctor' in tip.lower() %}
+                <div class="w-12 h-12 rounded-lg bg-pink-500/10 text-pink-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform"><span class="material-symbols-outlined text-[24px]">medication</span></div>
+            {% else %}
+                <div class="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center mb-4 group-hover:scale-110 transition-transform"><span class="material-symbols-outlined text-[24px]">Tips_and_updates</span></div>
+            {% endif %}
+            <p class="text-sm font-medium text-slate-700 dark:text-slate-300 leading-relaxed">{{ tip }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Handle Gauge Animation
+        const gauge = document.querySelector('.gauge-fill');
+        if(gauge) {
+            const score = parseInt(gauge.dataset.score) || 0;
+            const circumference = 578; // 2 * pi * r (r=92)
+            const offset = circumference - (score / 100) * circumference;
+            setTimeout(() => {
+                gauge.style.strokeDashoffset = offset;
+            }, 300);
+        }
+
+        // Handle Biomarker Bars
+        document.querySelectorAll('.marker-progress-fill').forEach(bar => {
+            const w = bar.dataset.width;
+            setTimeout(() => { bar.style.width = w; }, 500);
+        });
+    });
+
+    function toggleDetails(btn) {
+        var card = btn.closest('.biomarker-card');
+        var details = card.querySelector('.marker-details');
+        var icon = btn.querySelector('.icon-arrow');
+        
+        if (details.style.display === 'none' || details.style.display === '') {
+            details.style.display = 'block';
+            icon.style.transform = 'rotate(180deg)';
+        } else {
+            details.style.display = 'none';
+            icon.style.transform = 'rotate(0deg)';
+        }
+    }
+
+    async function exportPDF() {
+        const btn = document.getElementById('exportBtn');
+        const originalContent = btn.innerHTML;
+        
+        btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[20px]">progress_activity</span> Generating...';
+        btn.disabled = true;
+        
+        const checkedBoxes = document.querySelectorAll('.doctor-question:checked');
+        const questions = Array.from(checkedBoxes).map(cb => cb.value);
+        
+        const pathParts = window.location.pathname.split('/');
+        const reportId = pathParts[pathParts.length - 1];
+        
+        try {
+            const res = await fetch('/export-pdf/' + reportId, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ questions: questions })
+            });
+            
+            if(!res.ok) throw new Error('Export failed');
+            
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `MediScan_Report_${reportId}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            a.remove();
+        } catch(err) {
+            alert('Error exporting PDF: ' + err.message);
+        } finally {
+            btn.innerHTML = originalContent;
+            btn.disabled = false;
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediScan AI - Medical Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#38ff14",
+                        "background-light": "#f6f8f5",
+                        "background-dark": "#0a0a0c",
+                        "card-dark": "#161b14",
+                        "border-dark": "#243321",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Manrope', sans-serif;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0a0a0c;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #243321;
+            border-radius: 10px;
+        }
+        .neon-glow {
+            box-shadow: 0 0 15px rgba(56, 255, 20, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 antialiased">
+<div class="flex h-screen overflow-hidden">
+<!-- Sidebar Navigation -->
+<aside class="w-64 flex-shrink-0 bg-background-light dark:bg-background-dark border-r border-slate-200 dark:border-border-dark flex flex-col h-full">
+<div class="p-6 flex items-center gap-3">
+<div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center neon-glow">
+<span class="material-symbols-outlined text-background-dark font-bold text-2xl">health_metrics</span>
+</div>
+<div>
+<h1 class="text-slate-900 dark:text-slate-100 font-bold text-lg leading-none">MediScan AI</h1>
+<p class="text-xs text-slate-500 dark:text-primary/70 font-medium mt-1 uppercase tracking-wider">Premium Medical AI</p>
+</div>
+</div>
+<nav class="flex-1 px-4 py-4 space-y-2 overflow-y-auto custom-scrollbar">
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary/10 text-primary border border-primary/20 transition-all" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-semibold text-sm">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-card-dark transition-all" href="#">
+<span class="material-symbols-outlined text-[22px]">description</span>
+<span class="font-medium text-sm">Reports</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-card-dark transition-all" href="#">
+<span class="material-symbols-outlined text-[22px]">vital_signs</span>
+<span class="font-medium text-sm">Biomarkers</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-card-dark transition-all" href="#">
+<span class="material-symbols-outlined text-[22px]">stethoscope</span>
+<span class="font-medium text-sm">Consultations</span>
+</a>
+<div class="pt-8 pb-2 px-4 text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-[0.2em]">Preferences</div>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-card-dark transition-all" href="#">
+<span class="material-symbols-outlined text-[22px]">settings</span>
+<span class="font-medium text-sm">Settings</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-card-dark transition-all" href="#">
+<span class="material-symbols-outlined text-[22px]">help</span>
+<span class="font-medium text-sm">Support</span>
+</a>
+</nav>
+<div class="p-4 border-t border-slate-200 dark:border-border-dark">
+<div class="bg-primary/5 rounded-xl p-4 border border-primary/10">
+<p class="text-xs text-primary font-bold mb-1">PRO PLAN</p>
+<p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Get unlimited AI scans &amp; personalized doctors recommendations.</p>
+<button class="w-full bg-primary py-2 rounded-lg text-background-dark font-bold text-xs uppercase tracking-wider">Upgrade</button>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+<!-- Header -->
+<header class="h-16 flex items-center justify-between px-8 border-b border-slate-200 dark:border-border-dark bg-background-light/50 dark:bg-background-dark/50 backdrop-blur-md z-10">
+<div class="flex-1 max-w-xl">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-xl">search</span>
+<input class="w-full bg-slate-100 dark:bg-card-dark border-none rounded-xl py-2 pl-11 pr-4 text-sm focus:ring-1 focus:ring-primary/50 text-slate-900 dark:text-slate-100 placeholder:text-slate-500" placeholder="Search health records, doctors, or lab tests..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-card-dark text-slate-600 dark:text-slate-400 relative">
+<span class="material-symbols-outlined text-2xl">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full neon-glow"></span>
+</button>
+<div class="h-8 w-[1px] bg-slate-200 dark:bg-border-dark mx-2"></div>
+<div class="flex items-center gap-3">
+<div class="text-right hidden sm:block">
+<p class="text-sm font-bold leading-none text-slate-900 dark:text-slate-100">John Doe</p>
+<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Patient ID: #MS-9402</p>
+</div>
+<div class="w-10 h-10 rounded-full border-2 border-primary/30 p-0.5">
+<img alt="User Profile" class="w-full h-full rounded-full bg-slate-200" data-alt="Portrait of a male patient avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-XvcwtEN4MkLk3_ZDAAkAlZoYwEeJoXIp8UMbYh2YNoAb7B0ZnrBk50zrfvslhVCVgUd7k7Bn91V23TGu4E0KAYaFBDhX4vpgf-T5aVYrSas4Uny7tJ6jA3XrBgmg_rYYYjkcr0rmeBb0OLK4FARkEaU4Y55X_mU8Wg83zLX2VWhHRe4hi9G9gFc51xeDY4c27Lvb2W-YGJ8budkwIrPO8IjC0W-EikguW0Dk9GLRe9QYzssQdKgPuz9rSVYDQJ0QN8SSuLO8jiw"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Dashboard Content -->
+<div class="flex-1 overflow-y-auto p-8 custom-scrollbar">
+<!-- Hero Section -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
+<div>
+<h2 class="text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">Health Dashboard</h2>
+<p class="text-slate-500 dark:text-slate-400 mt-1">Last update: Today, 10:45 AM based on your recent blood work.</p>
+</div>
+<button class="bg-primary hover:bg-primary/90 text-background-dark px-6 py-3 rounded-xl font-bold flex items-center gap-2 transition-all neon-glow group">
+<span class="material-symbols-outlined group-hover:rotate-90 transition-transform">add</span>
+                        New Report
+                    </button>
+</div>
+<!-- Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- Left Column: Upload & Risk -->
+<div class="lg:col-span-4 flex flex-col gap-8">
+<!-- Upload Area -->
+<div class="bg-white dark:bg-card-dark border-2 border-dashed border-slate-200 dark:border-border-dark rounded-2xl p-8 flex flex-col items-center justify-center text-center group hover:border-primary/50 transition-colors">
+<div class="w-16 h-16 rounded-full bg-slate-50 dark:bg-background-dark flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-3xl text-slate-400 dark:text-primary">upload_file</span>
+</div>
+<h3 class="text-lg font-bold text-slate-900 dark:text-slate-100">Upload Medical Report</h3>
+<p class="text-sm text-slate-500 dark:text-slate-400 mt-2 mb-6">Drag and drop your PDF, JPEG, or PNG files here</p>
+<button class="px-6 py-2 bg-slate-100 dark:bg-background-dark border border-slate-200 dark:border-border-dark rounded-lg text-sm font-bold hover:bg-slate-200 dark:hover:bg-border-dark transition-colors">
+                                Browse Files
+                            </button>
+</div>
+<!-- AI Risk Assessment -->
+<div class="bg-white dark:bg-card-dark rounded-2xl p-6 border border-slate-200 dark:border-border-dark">
+<div class="flex items-center justify-between mb-8">
+<h3 class="font-bold text-lg text-slate-900 dark:text-slate-100">Risk Assessment</h3>
+<span class="material-symbols-outlined text-primary">info</span>
+</div>
+<div class="relative flex items-center justify-center py-4">
+<!-- Simple Circular Progress SVG -->
+<svg class="w-48 h-48 -rotate-90">
+<circle class="text-slate-100 dark:text-background-dark" cx="96" cy="96" fill="transparent" r="80" stroke="currentColor" stroke-width="12"></circle>
+<circle class="text-primary" cx="96" cy="96" fill="transparent" r="80" stroke="currentColor" stroke-dasharray="502.6" stroke-dashoffset="351.8" stroke-linecap="round" stroke-width="12"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-4xl font-black text-slate-900 dark:text-slate-100">30%</span>
+<span class="text-xs font-bold text-primary uppercase tracking-widest mt-1">Low Risk</span>
+</div>
+</div>
+<div class="mt-6 p-4 bg-slate-50 dark:bg-background-dark rounded-xl">
+<p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed text-center">
+                                    Your AI-calculated risk level is considered <span class="text-primary font-bold italic">Healthy</span>. We've detected slight fluctuations in glucose.
+                                </p>
+</div>
+</div>
+</div>
+<!-- Right Column: Biomarkers & Questions -->
+<div class="lg:col-span-8 flex flex-col gap-8">
+<!-- Key Biomarkers Card -->
+<div class="bg-white dark:bg-card-dark rounded-2xl p-8 border border-slate-200 dark:border-border-dark">
+<div class="flex items-center justify-between mb-8">
+<h3 class="font-bold text-xl text-slate-900 dark:text-slate-100">Key Biomarkers</h3>
+<div class="flex gap-2">
+<span class="text-xs py-1 px-3 bg-slate-100 dark:bg-background-dark rounded-full text-slate-500 font-bold border border-slate-200 dark:border-border-dark">Normal Range</span>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+<!-- Hemoglobin A1c -->
+<div>
+<div class="flex justify-between items-end mb-2">
+<div>
+<p class="text-sm font-bold text-slate-900 dark:text-slate-100">Hemoglobin A1c</p>
+<p class="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">Standard: 4.0 - 5.6%</p>
+</div>
+<p class="text-sm font-black text-primary">5.4%</p>
+</div>
+<div class="h-2 w-full bg-slate-100 dark:bg-background-dark rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[75%] rounded-full neon-glow"></div>
+</div>
+</div>
+<!-- HDL Cholesterol -->
+<div>
+<div class="flex justify-between items-end mb-2">
+<div>
+<p class="text-sm font-bold text-slate-900 dark:text-slate-100">HDL Cholesterol</p>
+<p class="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">Standard: &gt;40 mg/dL</p>
+</div>
+<p class="text-sm font-black text-primary">62 mg/dL</p>
+</div>
+<div class="h-2 w-full bg-slate-100 dark:bg-background-dark rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[85%] rounded-full neon-glow"></div>
+</div>
+</div>
+<!-- Glucose -->
+<div>
+<div class="flex justify-between items-end mb-2">
+<div>
+<p class="text-sm font-bold text-slate-900 dark:text-slate-100">Glucose (Fasting)</p>
+<p class="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">Standard: 70 - 99 mg/dL</p>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-amber-500 text-sm">warning</span>
+<p class="text-sm font-black text-amber-500">105 mg/dL</p>
+</div>
+</div>
+<div class="h-2 w-full bg-slate-100 dark:bg-background-dark rounded-full overflow-hidden">
+<div class="h-full bg-amber-500 w-[95%] rounded-full shadow-[0_0_10px_rgba(245,158,11,0.3)]"></div>
+</div>
+</div>
+<!-- WBC Count -->
+<div>
+<div class="flex justify-between items-end mb-2">
+<div>
+<p class="text-sm font-bold text-slate-900 dark:text-slate-100">White Blood Cell Count</p>
+<p class="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">Standard: 4.5 - 11.0k</p>
+</div>
+<p class="text-sm font-black text-primary">7.2k</p>
+</div>
+<div class="h-2 w-full bg-slate-100 dark:bg-background-dark rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[60%] rounded-full neon-glow"></div>
+</div>
+</div>
+</div>
+<div class="mt-10 border-t border-slate-100 dark:border-border-dark pt-6 flex justify-end">
+<button class="text-sm font-bold text-primary flex items-center gap-1 hover:underline">
+                                    View Full Analysis 
+                                    <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Ask Your Doctor Section -->
+<div class="bg-white dark:bg-card-dark rounded-2xl p-8 border border-slate-200 dark:border-border-dark overflow-hidden relative">
+<!-- Background Accent -->
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-2xl"></div>
+<div class="flex items-center gap-3 mb-6 relative z-10">
+<div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">chat_paste_go</span>
+</div>
+<div>
+<h3 class="font-bold text-xl text-slate-900 dark:text-slate-100">Ask Your Doctor</h3>
+<p class="text-xs text-slate-500 dark:text-slate-400">Personalized questions generated by AI based on your data</p>
+</div>
+</div>
+<div class="space-y-4 relative z-10">
+<div class="p-4 bg-slate-50 dark:bg-background-dark rounded-xl border border-slate-100 dark:border-border-dark flex items-start gap-4 hover:bg-primary/5 transition-colors cursor-pointer group">
+<div class="w-8 h-8 rounded-lg bg-white dark:bg-card-dark flex items-center justify-center shrink-0 font-black text-primary border border-primary/20">1</div>
+<div class="flex-1">
+<p class="text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">"Given my fasting glucose of 105 mg/dL, should we consider a more frequent A1c monitoring or a change in my carbohydrate intake?"</p>
+</div>
+<span class="material-symbols-outlined text-slate-300 dark:text-slate-700">content_copy</span>
+</div>
+<div class="p-4 bg-slate-50 dark:bg-background-dark rounded-xl border border-slate-100 dark:border-border-dark flex items-start gap-4 hover:bg-primary/5 transition-colors cursor-pointer group">
+<div class="w-8 h-8 rounded-lg bg-white dark:bg-card-dark flex items-center justify-center shrink-0 font-black text-primary border border-primary/20">2</div>
+<div class="flex-1">
+<p class="text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">"My HDL is currently at 62 mg/dL. Is this high enough to provide significant cardio-protective benefits considering my current lifestyle?"</p>
+</div>
+<span class="material-symbols-outlined text-slate-300 dark:text-slate-700">content_copy</span>
+</div>
+<div class="p-4 bg-slate-50 dark:bg-background-dark rounded-xl border border-slate-100 dark:border-border-dark flex items-start gap-4 hover:bg-primary/5 transition-colors cursor-pointer group">
+<div class="w-8 h-8 rounded-lg bg-white dark:bg-card-dark flex items-center justify-center shrink-0 font-black text-primary border border-primary/20">3</div>
+<div class="flex-1">
+<p class="text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">"Are there any specific lifestyle factors we should look into that might be causing the slight elevation in my WBC count since the last lab?"</p>
+</div>
+<span class="material-symbols-outlined text-slate-300 dark:text-slate-700">content_copy</span>
+</div>
+</div>
+<div class="mt-8 flex justify-center">
+<button class="text-xs font-bold bg-background-dark text-slate-100 dark:bg-primary/10 dark:text-primary border border-slate-700 dark:border-primary/20 px-6 py-2 rounded-full hover:bg-slate-800 dark:hover:bg-primary/20 transition-all">
+                                    Send to Doctor via Portal
+                                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>
